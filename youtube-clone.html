@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube - VS Tube</title>
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            color: #0f0f0f;
+        }
+
+        header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #ddd;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            z-index: 100;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        .menu-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #000;
+            text-decoration: none;
+        }
+
+        .logo .play {
+            color: #f00;
+            font-size: 28px;
+        }
+
+        .search {
+            flex: 1;
+            max-width: 640px;
+            margin: 0 40px;
+            display: flex;
+            border: 1px solid #ccc;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+
+        .search input {
+            flex: 1;
+            height: 40px;
+            padding: 0 16px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search button {
+            width: 64px;
+            background-color: #f8f8f8;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .search button:hover {
+            background-color: #f0f0f0;
+        }
+
+        .mic {
+            width: 40px;
+            height: 40px;
+            background-color: #f8f8f8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-right span {
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+        }
+
+        .header-right span:hover {
+            background-color: #f0f0f0;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            width: 240px;
+            height: calc(100vh - 56px);
+            background-color: #fff;
+            border-right: 1px solid #ddd;
+            padding-top: 12px;
+            overflow-y: auto;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 12px 24px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .sidebar li:hover {
+            background-color: #f2f2f2;
+        }
+
+        .sidebar li.active {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        .sidebar li span {
+            font-size: 22px;
+        }
+
+        .main-content {
+            margin-left: 240px;
+            margin-top: 56px;
+            padding: 24px 24px 40px;
+        }
+
+        .chips {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            background-color: #f2f2f2;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1px solid #ddd;
+        }
+
+        .chip:hover {
+            background-color: #e5e5e5;
+        }
+
+        .chip.active {
+            background-color: #000;
+            color: white;
+            border: none;
+        }
+
+        .videos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px 16px;
+        }
+
+        .video-card {
+            cursor: pointer;
+        }
+
+        .thumbnail-container {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 158px;
+            background-color: #ccc;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .video-info {
+            display: flex;
+            gap: 12px;
+        }
+
+        .channel-icon {
+            width: 36px;
+            height: 36px;
+            background-color: #aaa;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .video-text {
+            flex: 1;
+        }
+
+        .video-title {
+            font-size: 16px;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .channel-name {
+            font-size: 14px;
+            color: #606060;
+        }
+
+        .views {
+            font-size: 14px;
+            color: #606060;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+            color: #666;
+            margin-left: 240px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 72px;
+            }
+            .main-content {
+                margin-left: 72px;
+            }
+            .sidebar li span {
+                font-size: 26px;
+            }
+            .sidebar li {
+                justify-content: center;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="menu-btn">☰</div>
+            
+            <a href="#" class="logo">
+                <span class="play">▶</span>
+                YouTube
+            </a>
+        </div>
+
+        <div class="search">
+            <input type="text" placeholder="Pesquisar" value="Desenvolvimento Web">
+            <button>🔎</button>
+        </div>
+
+        <div class="mic">🎤</div>
+
+        <div class="header-right">
+            <span>📹</span>
+            <span>📊</span> 
+            <span>🛎️</span>
+            <div class="avatar">V</div>
+        </div>
+    </header>
+
+    <nav class="sidebar">
+        <ul>
+            <li class="active"><span>🏠</span> Início</li>
+            <li><span>🔥</span> Explorar</li>
+            <li><span>📺</span> Shorts</li>
+            <li><span>📺</span> Inscrições</li>
+            <li style="margin-top: 20px;"><span>📚</span> Biblioteca</li>
+            <li><span>🕒</span> Histórico</li>
+            <li><span>📥</span> Seus vídeos</li>
+            <li><span>⏰</span> Assistir mais tarde</li>
+            <li><span>👍</span> Vídeos curtidos</li>
+            <li style="margin-top: 20px; border-top: 1px solid #ddd; padding-top: 12px;">
+                <strong>Inscrições</strong>
+            </li>
+            <li><span>👤</span> Curso ADS</li>
+            <li><span>👤</span> Alura</li>
+            <li><span>👤</span> Rocketseat</li>
+            <li><span>👤</span> DIO</li>
+            <li style="color: #065fd4;">Mostrar mais 12</li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+
+        <div class="chips">
+            <div class="chip active">Todos</div>
+            <div class="chip">Desenvolvimento Web</div>
+            <div class="chip">HTML e CSS</div>
+            <div class="chip">JavaScript</div>
+            <div class="chip">Universidade</div>
+            <div class="chip">Música</div>
+            <div class="chip">Jogos</div>
+            <div class="chip">Ao vivo</div>
+            <div class="chip">Mixes</div>
+            <div class="chip">Novidades</div>
+        </div>
+
+        <div class="videos">
+
+            <div class="video-card">
+                <div class="thumbnail-container">
+                    <div class="thumbnail">
+                        <img src="https://picsum.photos/id/1015/320/180" alt="thumbnail">
+                    </div>
+                    <div class="duration">12:45</div>
+                </div>
+                <div class="video-info">
+                    <div class="channel-icon"></div>
+                    <div class="video-text">
+                        <div class="video-title">Como criar um clone do YouTube com HTML e CSS (passo a passo)</div>
+                        <div class="channel-name">Curso ADS - Professor Luis</div>
+                        <div class="views">245 mil visualizações • há 2 dias</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="video-card">
+                <div class="thumbnail-container">
+                    <div class="thumbnail">
+                        <img src="https://picsum.photos/id/201/320/180" alt="thumbnail">
+                    </div>
+                    <div class="duration">08:12</div>
+                </div>
+                <div class="video-info">
+                    <div class="channel-icon"></div>
+                    <div class="video-text">
+                        <div class="video-title">Flexbox vs Grid - Qual usar em 2026?</div>
+                        <div class="channel-name">Web Dev Brasil</div>
+                        <div class="views">98 mil visualizações • há 5 dias</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="video-card">
+                <div class="thumbnail-container">
+                    <div class="thumbnail">
+                        <img src="https://picsum.photos/id/301/320/180" alt="thumbnail">
+                    </div>
+                    <div class="duration">22:10</div>
+                </div>
+                <div class="video-info">
+                    <div class="channel-icon"></div>
+                    <div class="video-text">
+                        <div class="video-title">Meu primeiro site na faculdade - Erros que todo iniciante comete</div>
+                        <div class="channel-name">Vitor ADS</div>
+                        <div class="views">12 mil visualizações • há 1 semana</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="video-card">
+                <div class="thumbnail-container">
+                    <div class="thumbnail">
+                        <img src="https://picsum.photos/id/401/320/180" alt="thumbnail">
+                    </div>
+                    <div class="duration">15:33</div>
+                </div>
+                <div class="video-info">
+                    <div class="channel-icon"></div>
+                    <div class="video-text">
+                        <div class="video-title">CSS do zero em 20 minutos (para alunos de Análise e Desenvolvimento)</div>
+                        <div class="channel-name">Prof. Luis Tech</div>
+                        <div class="views">341 mil visualizações • há 3 semanas</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="video-card">
+                <div class="thumbnail-container">
+                    <div class="thumbnail">
+                        <img src="https://picsum.photos/id/501/320/180" alt="thumbnail">
+                    </div>
+                    <div class="duration">06:55</div>
+                </div>
+                <div class="video-info">
+                    <div class="channel-icon"></div>
+                    <div class="video-text">
+                        <div class="video-title">Como deixar seu site igual ao YouTube (dica de iniciante)</div>
+                        <div class="channel-name">Dicas de Programação</div>
+                        <div class="views">67 mil visualizações • há 4 dias</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="video-card">
+                <div class="thumbnail-container">
+                    <div class="thumbnail">
+                        <img src="https://picsum.photos/id/601/320/180" alt="thumbnail">
+                    </div>
+                    <div class="duration">11:20</div>
+                </div>
+                <div class="video-info">
+                    <div class="channel-icon"></div>
+                    <div class="video-text">
+                        <div class="video-title">Layout Responsivo com CSS puro - Aula prática</div>
+                        <div class="channel-name">Universidade Federal da Bahia</div>
+                        <div class="views">19 mil visualizações • há 1 mês</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="video-card">
+                <div class="thumbnail-container">
+                    <div class="thumbnail">
+                        <img src="https://picsum.photos/id/701/320/180" alt="thumbnail">
+                    </div>
+                    <div class="duration">18:40</div>
+                </div>
+                <div class="video-info">
+                    <div class="channel-icon"></div>
+                    <div class="video-text">
+                        <div class="video-title">Por que seu HTML não está funcionando? Erros comuns</div>
+                        <div class="channel-name">Dev Iniciante</div>
+                        <div class="views">154 mil visualizações • há 2 semanas</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="video-card">
+                <div class="thumbnail-container">
+                    <div class="thumbnail">
+                        <img src="https://picsum.photos/id/801/320/180" alt="thumbnail">
+                    </div>
+                    <div class="duration">09:05</div>
+                </div>
+                <div class="video-info">
+                    <div class="channel-icon"></div>
+                    <div class="video-text">
+                        <div class="video-title">Criando o menu lateral do YouTube do zero</div>
+                        <div class="channel-name">Curso ADS Salvador</div>
+                        <div class="views">8 mil visualizações • há 3 dias</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        Feito por Vitor Silva de Alencar - Disciplina Desenvolvimento Web • UJ • 2026<br>
+        <small>Este site é apenas um layout estático com HTML + CSS básico. Não tem JavaScript nem funcionalidade real.</small>
+    </footer>
+
+</body>
+</html>
